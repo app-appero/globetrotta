@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { collection, onSnapshot, orderBy, query, updateDoc, doc } from 'firebase/firestore'
+import { collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore'
 import { getFirebaseDb } from '../firebaseClient.js'
 
 export function useContactRequests() {
@@ -26,5 +26,9 @@ export function useContactRequests() {
     await updateDoc(doc(getFirebaseDb(), 'contactRequests', requestId), { status })
   }, [])
 
-  return { requests, loading, error, updateStatus }
+  const removeRequest = useCallback(async (requestId) => {
+    await deleteDoc(doc(getFirebaseDb(), 'contactRequests', requestId))
+  }, [])
+
+  return { requests, loading, error, updateStatus, removeRequest }
 }
